@@ -332,10 +332,11 @@ def test_the_steps_of_a_prompt_and_replies(open_project):
 
     client.call("configure", name="skip", value="verify, judge")
     until(lambda: next(s for s in client.now["settings"] if s["name"] == "skip")["several"] == [["plan", False], ["verify", True], ["judge", True], ["lessons", False]])
+    old = set(client.now["tasks"])
     client.run("Fix src/auth.py")
     number = until(lambda: next((n for n, x in client.now["approvals"].items() if x["kind"] == "plan"), None)) if client.now["approvals"] else 0
     assert not number, "one task is not worth a question"
-    t = until(lambda: next((t for t in client.now["tasks"].values() if t["status"] == "in review" and t["id"] == "T4"), None))
+    t = until(lambda: next((t for t in client.now["tasks"].values() if t["status"] == "in review" and t["id"] not in old and t["text"] == "Fix src/auth.py"), None))
     assert not t["sure"] and t["verified"] == "not verified: this step is switched off"
 
 
