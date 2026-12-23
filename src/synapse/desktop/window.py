@@ -75,10 +75,6 @@ class Window:
             events.maximized += lambda: setattr(p, "maximised", True)
             events.restored += lambda: setattr(p, "maximised", False)
         events.closing += self._closing
-        if MAC:
-            from synapse.desktop import mac
-
-            events.closed += mac.wake
 
     def _look(self) -> str:
         return system_theme() if self.preferences.theme == "system" else self.preferences.theme

@@ -159,7 +159,7 @@ def slow_agents(project, monkeypatch):  # noqa: F811
     root, data = project
     wire.call(data, "shut_down")
     until(lambda: not wire.alive(data))
-    monkeypatch.setenv("SYNAPSE_DEMO_PACE", "8")
+    monkeypatch.setenv("SYNAPSE_DEMO_PACE", "20")
     wire.ensure_running(root, "--demo")
     return root, data
 

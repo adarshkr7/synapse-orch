@@ -4,7 +4,7 @@ One terminal, many coding agents, one project.
 
 Synapse lets Claude Code, Codex, Antigravity and OpenCode work on the same repository as a team, on one computer. You type what you want. One agent plans it, several write code at the same time, and another one checks each result. Synapse keeps them out of each other's files, tests their finished work together, and opens pull requests. Only you merge.
 
-> **Status:** first version, 0.1.0. It works on Windows 11. The Mac app is a **beta**: GitHub's Mac machines test and build it, but no person has used it on a Mac yet. On Linux only the tests have run. Pull requests on the real GitHub have not been tried with the finished code, so begin with a project that does not matter. See [what is tested](ARCHITECTURE.md#15-tested-and-not-tested).
+> **Status:** first version, 0.1.0. It works on Windows 11. The Mac app is a **beta**: all tests pass on GitHub's Macs, which also build it, but no person has used it on one yet. On Linux only the tests have run. Pull requests on the real GitHub have not been tried with the finished code, so begin with a project that does not matter. See [what is tested](ARCHITECTURE.md#15-tested-and-not-tested).
 
 ## Install
 

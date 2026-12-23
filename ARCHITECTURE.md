@@ -638,7 +638,7 @@ All on this laptop with Windows 11, on 2026-12-22 and 2026-12-23.
 | Not tested yet | What to expect |
 |---|---|
 | Synapse's own code with the real GitHub | It uses the same `gh` commands as the test in the private repository. Try it first in a project that does not matter. |
-| Synapse on a real Mac | The code is written and its parts are tested here with stand-ins for the Mac. It has never run on one. See [macos.md](docs/macos.md). |
+| Synapse in the hands of a person with a Mac | On GitHub's machines with macOS 26 and 27 all tests pass, also the page in a hidden window. Nobody has looked at it there or used real agents. See [macos.md](docs/macos.md). |
 | Linux | Only the tests have run there, no real agents. |
 | Waits longer than 65 minutes | Synapse reopens its own sessions. Others show "asleep" until you type something. |
 | A whole working day on a real project | Expect small surprises. The work itself is safe on its branches. |

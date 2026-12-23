@@ -1,6 +1,6 @@
 # Synapse on a Mac
 
-> **Nobody has run this on a Mac yet.** The code, the app and the scripts are written and tested as far as that is possible without one. [Section 5](#5-never-run-on-a-mac-yet) lists what is open. The quickest way to find out is [section 4](#4-try-it-on-somebodys-mac).
+> **Beta: no person has used this on a Mac yet.** Since 2026-12-23 all tests pass on GitHub's machines with macOS 26 and 27, and the app is built there. A machine cannot tell whether something looks right. [Section 5](#5-what-no-person-has-tried-on-a-mac-yet) lists what is open. The quickest way to find out is [section 4](#4-try-it-on-somebodys-mac).
 
 Prepared above all for macOS 27 on Apple Silicon. The oldest macOS is 13.3, because the page needs a web view from that time. Intel Macs and macOS 13.3 to 26 cost little extra, so they are supported, but nobody tests them.
 
@@ -63,9 +63,9 @@ xcrun notarytool submit dist/Synapse-….dmg --keychain-profile … --wait
 xcrun stapler staple dist/Synapse-….dmg
 ```
 
-Before the first release, decide on `IDENTIFIER` in `packaging/macos/build.py`. macOS remembers permissions under this name, so it should not change later.
+`IDENTIFIER` in `packaging/macos/build.py` must not change any more. macOS remembers permissions under this name.
 
-`.github/workflows/check.yml` runs all tests on GitHub's machines with macOS 27, macOS 26 (also Intel) and Windows, and builds both disk images. It starts to work as soon as the project is on GitHub. A machine there cannot tell whether something looks right.
+`.github/workflows/check.yml` runs all tests on GitHub's machines with macOS 27, macOS 26 (also Intel) and Windows, and builds both disk images. A machine there cannot tell whether something looks right.
 
 ### Why the app is built this way
 
@@ -85,14 +85,14 @@ This makes `dist/Synapse-Mac-Test.zip`, on any computer. It takes only what is n
 - `check.sh` looks at the Mac, asks, runs the tests, builds the app, opens the demo and asks about 17 questions that only a person can answer. Everything stays in one folder.
 - `RESULT.txt` is what they send back, if they want to. Names are replaced, and nothing is sent by itself.
 
-## 5. Never run on a Mac yet
+## 5. What no person has tried on a Mac yet
 
 | Part | What was done instead | What could still go wrong |
 |---|---|---|
-| Synapse without a window | All tests pass on Linux, which shares processes, rights and shells with macOS. What macOS programs print was taken from Apple's sources and manuals | Small differences in `ps`, `open`, `osascript` |
+| Synapse without a window | All tests pass on GitHub's machines with macOS 26 and 27 | `open` and `osascript`, which show something |
 | The window | The names it uses were compared with pyobjc 13.1, which supports macOS 27.3 | pywebview 6.2.1 is older than macOS 27, and nobody states that it works there |
 | Menu bar, full screen, dark and light, Tab key | Tested with stand-ins for Apple's classes | All of it, to the eye |
-| The page in Apple's web view | Only features that Safari 16.2 has, according to its documentation | Fonts, scrolling, speed |
+| The page in Apple's web view | Two tests use it in a hidden window on macOS 26 and 27. For older ones, only features that Safari 16.2 has, according to its documentation | Fonts, scrolling, speed |
 | Typing Japanese, Chinese and others | The order of keys that Safari documents | Enter could send too early |
 | Synapse.app | The same build ran on Linux, also after moving the app. Launcher and hook helper were compiled for both chips, and their format checked. All packages exist for both chips | Signature, disk image, icon. Without Apple's command line tools also whether it opens at all |
 | Opening after a download | Only read in Apple's documentation | The exact words and steps |
