@@ -68,7 +68,7 @@ class Window:
         )  # fmt: skip
         events = self.view.events
         events.before_show += self._prepare
-        events.shown += self._work
+        events.shown += lambda: threading.Thread(target=self._work, daemon=True).start()  # pywebview's own thread would keep the program from ending
         events.loaded += self._stay
         events.resized += self._resized
         if not MAC:  # there it means full screen, in which no app opens
