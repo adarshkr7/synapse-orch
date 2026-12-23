@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en" data-choice="{theme}" data-tone="{tone}" data-surface="{surface}" data-layout="{layout}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width">
+  <title>Synapse</title>
+  <script src="theme.js"></script>
+  <link rel="icon" href="small-logo.png">
+  <link rel="stylesheet" href="app.css">
+  <link rel="stylesheet" href="glass.css">
+  <script type="module" src="main.js"></script>
+</head>
+<body>
+  <div id="start" tabindex="-1" hidden></div>
+  <div id="project" hidden>
+    <header id="top">
+      <button id="where" type="button"><img src="small-logo.png" alt="" width="26" height="26"><span></span></button>
+      <nav id="tabs" aria-label="Pages"></nav>
+      <div id="tools"></div>
+    </header>
+    <p id="trouble" role="alert" hidden></p>
+    <main id="page" tabindex="-1">
+      <section id="agents" aria-label="Agents">
+        <div id="goal"></div>
+        <div id="asks" aria-label="Prompts under way"></div>
+        <div id="states" role="group" aria-label="Show only" hidden></div>
+        <div id="field"></div>
+        <div id="queue"></div>
+      </section>
+      <section id="tasks" class="sheet" aria-label="Tasks" hidden></section>
+      <section id="files" class="sheet" aria-label="Files" hidden></section>
+      <section id="environment" class="sheet" aria-label="Environment" hidden></section>
+      <section id="report" class="sheet" aria-label="Report" hidden></section>
+      <section id="history" class="sheet" aria-label="History" hidden></section>
+      <section id="settings" class="sheet" aria-label="Settings" hidden></section>
+      <section id="help" class="sheet" aria-label="Help" hidden></section>
+      <section id="panel" class="sheet" hidden></section>
+    </main>
+    <div id="prompt"></div>
+    <aside id="side">
+      <section id="needs" aria-label="Needs you" aria-live="polite" hidden></section>
+      <section id="replies" aria-label="Replies" aria-live="polite" hidden></section>
+      <section id="activity" aria-label="Activity"></section>
+      <section id="detail" aria-label="Details" hidden></section>
+    </aside>
+  </div>
+</body>
+</html>

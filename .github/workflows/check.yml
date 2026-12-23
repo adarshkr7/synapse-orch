@@ -1,0 +1,62 @@
+# Runs all tests on macOS and Windows and builds Synapse.app for both kinds of Mac.
+# It publishes nothing. The disk images can be downloaded from the page of the run.
+# For a private repository, minutes on macOS count many times over. See docs/macos.md.
+name: Check
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    name: ${{ matrix.name }}
+    runs-on: ${{ matrix.on }}
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { name: "Windows", on: windows-latest }
+          - { name: "macOS 27, Apple Silicon", on: xcode-27, image: apple-silicon } # GitHub's name for its macOS 27 machine
+          - { name: "macOS 26, Apple Silicon", on: macos-26 }
+          - { name: "macOS 26, Intel", on: macos-26-intel, image: intel }
+    env:
+      UV_PYTHON: "3.13"
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0, for the stand-in for OpenCode
+        with:
+          node-version: 24
+          package-manager-cache: false
+      - name: Install
+        run: uv sync --frozen --extra desktop
+      - name: Tests
+        run: uv run --no-sync python -m pytest -q -n 4 -rfEs
+      - name: Build Synapse.app
+        if: matrix.image
+        run: uv run --no-project packaging/macos/build.py
+      - name: Open it from the disk image
+        if: matrix.image
+        run: |
+          mkdir mounted
+          hdiutil attach -nobrowse -readonly -mountpoint mounted dist/*.dmg
+          mounted/Synapse.app/Contents/MacOS/Synapse --version
+          hdiutil detach mounted
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: matrix.image
+        with:
+          name: Synapse-${{ matrix.image }}
+          path: dist/*.dmg
+          if-no-files-found: error

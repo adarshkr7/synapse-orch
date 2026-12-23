@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width">
+<title>Synapse on your Mac: start here</title>
+<style>
+  :root { color-scheme: light dark; }
+  body { font: 17px/1.55 -apple-system, "Segoe UI", sans-serif; max-width: 40rem; margin: 3rem auto; padding: 0 1.25rem; }
+  h1 { font-size: 1.8rem; line-height: 1.2; margin-bottom: .4rem; }
+  h2 { font-size: 1.2rem; margin: 2.2rem 0 .5rem; }
+  li { margin: .45rem 0; }
+  code { font: .92em ui-monospace, Menlo, monospace; background: rgb(127 127 127 / .16); border-radius: 5px; padding: .1em .4em; }
+  dt { font-weight: 600; margin-top: .9rem; }
+  dd { margin: 0; }
+</style>
+
+<h1>Thank you for trying Synapse on your Mac</h1>
+<p>Synapse is a program for people who write software. It lets several AI helpers work on one project without getting in each other's way. It was written on Windows and <b>has never run on a Mac</b>. You are the first to try it, so things may well go wrong. That is what we want to find out.</p>
+<p>You need no AI account, no password and no knowledge of programming. Plan about 20 minutes: a few minutes of waiting, then about 10 minutes of looking and answering yes or no. This is an estimate, because nobody has done it yet.</p>
+
+<h2>Start the test</h2>
+<ol>
+  <li>If you still have a zip file, double-click it. Open the folder <b>Synapse-Mac-Test</b> and leave it visible.</li>
+  <li>Open Terminal: press Command and the space bar, type <code>Terminal</code>, press Return. Terminal is a window for typing commands. It comes with every Mac.</li>
+  <li>Type <code>bash</code> and then a space. Do not press Return yet.</li>
+  <li>Drag the file <b>check.sh</b> from the folder into the Terminal window and let go. Its name appears behind the word you typed.</li>
+  <li>Press Return, read what it says, and answer with <code>y</code> or <code>n</code> and Return.</li>
+</ol>
+<p>It first shows what it found on your Mac and what it is going to do, and asks before it does anything. To stop it at any time, press Control and C.</p>
+
+<h2>What it puts on your Mac, and where</h2>
+<p>One folder, <b>Synapse-Test</b>, in your home folder, with everything in it: copies of Python, some packages and Synapse, about 400 MB. If your Mac does not have Apple's tools for programmers, it also needs a copy of git and of a compiler, and then the folder grows to about 1 GB. It downloads about 80 MB, or 250 MB without those tools. While it runs, macOS itself may also keep small files about the app in your Library folder.</p>
+<p>It changes no settings and nothing you had before. It never asks for your password. If something does ask for it, do not type it, and tell us.</p>
+
+<h2>If macOS asks or blocks something</h2>
+<dl>
+  <dt>"Terminal" would like to access files in your Downloads folder</dt>
+  <dd>Click Allow. The test has to read the folder that you were given.</dd>
+  <dt>A window offers to install the "command line developer tools"</dt>
+  <dd>Click Cancel. This test works without them.</dd>
+  <dt>The app says that git is missing</dt>
+  <dd>Click Not now. The demo works without it.</dd>
+  <dt>"Script Editor" would like to send notifications</dt>
+  <dd>Click Allow. This is how Synapse shows a notification for now.</dd>
+  <dt>macOS cannot check Synapse, or will not open it</dt>
+  <dd>This should not happen, because the app is built on your own Mac. Click Done, not Move to Trash, and answer "no" to the questions about the window. You do not have to change any security setting for this test.</dd>
+  <dt>Anything about malware, or a script or paste that was blocked</dt>
+  <dd>Leave it blocked, stop there, and tell us the exact words, or send a picture of the screen.</dd>
+</dl>
+
+<h2>The result</h2>
+<p>At the end the Finder shows a file named <b>RESULT.txt</b>. It has the version of macOS, the chip, the versions of the tools, what worked and what did not, your answers, and error messages. Your name, user name, home folder and the name of your Mac are replaced. <b>Nothing is sent by itself.</b> Please read the file, and if you are fine with it, send it back to the person who gave you this.</p>
+<p>If something looks strange, a picture helps a lot: press Shift, Command and 5, and choose the window.</p>
+
+<h2>Look again, or remove everything</h2>
+<p>In both cases type <code>bash</code>, a space, drag <b>check.sh</b> into Terminal as before, then type a space and one of these words, and press Return:</p>
+<ul>
+  <li><code>demo</code> opens Synapse once more</li>
+  <li><code>remove</code> shows what the test made, asks, and deletes all of it</li>
+</ul>
+<p>After that, put the folder Synapse-Mac-Test and the zip file in the Trash. If you allowed notifications for Script Editor, you can turn them off in System Settings under Notifications.</p>
+</html>
