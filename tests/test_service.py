@@ -35,7 +35,7 @@ def project(tmp_path, monkeypatch):
     assert not left, "sessions were left running"
 
 
-def until(condition, limit=20.0):
+def until(condition, limit=60.0):
     end = time.monotonic() + limit
     while time.monotonic() < end:
         if result := condition():

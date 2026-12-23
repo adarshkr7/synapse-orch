@@ -1,5 +1,6 @@
 import itertools
 import random
+import os
 import time
 
 from synapse.core import router
@@ -90,4 +91,4 @@ def test_fast_enough():
         begin = time.perf_counter()
         assert len(choose(s)) == 20
         times.append(time.perf_counter() - begin)
-    assert min(times) < 0.05, times
+    assert min(times) < (0.25 if "CI" in os.environ else 0.05), times  # GitHub's machines are shared, and some are old
