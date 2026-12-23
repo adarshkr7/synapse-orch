@@ -16,6 +16,8 @@ You need [uv](https://docs.astral.sh/uv/) (it also installs Python if that is mi
 uv tool install "synapse-orch[desktop] @ git+https://github.com/adarshkr7/synapse-orch"
 ```
 
+On Windows, `synapse desktop icon` adds it to the Start menu. From there you can pin it to the taskbar.
+
 **The app for a Mac (beta)** is a disk image on the [releases page](https://github.com/adarshkr7/synapse-orch/releases). Apple does not know who made it, so macOS stops it the first time: open System Settings, Privacy & Security, and click Open Anyway. See [Synapse on a Mac](docs/macos.md).
 
 ## Try it without accounts or tokens

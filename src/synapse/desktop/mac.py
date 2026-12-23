@@ -130,6 +130,18 @@ def paint(window: Any, theme: str) -> None:
     AppHelper.callAfter(window.setAppearance_, AppKit.NSAppearance.appearanceNamed_(look) if look else None)
 
 
+def wake() -> None:
+    """After the last window has closed. macOS ends an app that was told to stop only when the next event arrives,
+    so without this one Synapse would stay in the Dock until somebody moves the mouse. From any thread."""
+
+    def nothing() -> None:
+        kind = AppKit.NSEventTypeApplicationDefined
+        event = AppKit.NSEvent.otherEventWithType_location_modifierFlags_timestamp_windowNumber_context_subtype_data1_data2_(kind, (0, 0), 0, 0, 0, None, 0, 0, 0)
+        AppKit.NSApplication.sharedApplication().postEvent_atStart_(event, True)
+
+    AppHelper.callAfter(nothing)
+
+
 def size(window: Any) -> list[int] | None:
     """What to open with next time. None in full screen, which is no size of its own."""
     if window.styleMask() & AppKit.NSWindowStyleMaskFullScreen:

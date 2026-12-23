@@ -20,6 +20,7 @@ USAGE = """Usage:
   synapse                   open Synapse for this project
   synapse demo              try it with simulated agents: no accounts, no tokens
   synapse desktop [demo]    the same in a window of its own
+  synapse desktop icon      add it to the Start menu of Windows, to pin it to the taskbar
   synapse status            print agents and tasks
   synapse report            print the shared report
   synapse log [--verify]    print the history, or check it for damage
@@ -37,7 +38,7 @@ def main() -> int:
     out = Terminal(highlight=False, soft_wrap=True)
     args = sys.argv[1:]
     known = {"": _open, "demo": _demo, "status": _status, "report": _report, "log": _log, "shutdown": _shutdown, "connect": _connect, "disconnect": _disconnect, "doctor": _doctor, "desktop": _desktop}
-    more = {"log": (["--verify"],), "desktop": (["demo"], ["--stay"], ["demo", "--stay"])}  # --stay: this is the window's own process
+    more = {"log": (["--verify"],), "desktop": (["demo"], ["icon"], ["--stay"], ["demo", "--stay"])}  # --stay: this is the window's own process
     if args and args[0] in ("--help", "-h", "help"):
         print(USAGE)
         return 0
@@ -207,6 +208,8 @@ def _desktop(out: Terminal, args: list[str]) -> int:
     if not importlib.util.find_spec("webview"):
         print('The desktop app needs one more package. Install Synapse with it: uv tool install "synapse-orch[desktop]"', file=sys.stderr)
         return 1
+    if args == ["icon"]:
+        return _icon()
     log = places.home() / "desktop.log"
     log.parent.mkdir(parents=True, exist_ok=True)
     with open(log, "wb") as said:
@@ -218,6 +221,21 @@ def _desktop(out: Terminal, args: list[str]) -> int:
     if code:
         print(log.read_text(encoding="utf-8", errors="replace").strip()[-2000:], file=sys.stderr)
     return code
+
+
+def _icon() -> int:
+    if sys.platform != "win32":
+        print("This is only for Windows. On a Mac, use Synapse.app, see docs/macos.md.", file=sys.stderr)
+        return 1
+    from synapse.desktop import start_menu
+
+    try:
+        start_menu.add()
+    except OSError as problem:
+        print(f"Could not add Synapse to the Start menu. {problem}", file=sys.stderr)
+        return 1
+    print("Synapse is in the Start menu now. To pin it: press the Windows key, type Synapse, right-click it, Pin to taskbar.")
+    return 0
 
 
 def _here() -> Path:

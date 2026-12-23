@@ -173,6 +173,7 @@ The recent projects are read from Synapse's own folder. The only thing the app s
 ```
 src/synapse/desktop/
   __init__.py   main(): what "synapse desktop" calls
+  start_menu.py the entry in the Start menu of Windows: "synapse desktop icon"
   window.py     the system's window: icon, title bar, folder picker, no navigation
   server.py     serves the page and its calls, and nobody else
   app.py        the functions that the page may call, and which screen is shown
@@ -189,7 +190,7 @@ There is no build step. `pywebview` is the only extra dependency (`synapse-orch[
 
 ## 6. Tests
 
-`tests/test_desktop.py` starts the real background process with simulated agents and never shows a window. It covers who may talk to the app, the list of calls, using a project from start to end, the steps of a prompt, replies, questions and decisions, a crash of the background process, the first start and choosing a project.
+`tests/test_desktop.py` starts the real background process with simulated agents and never shows a window. It covers who may talk to the app, the list of calls, using a project from start to end, the steps of a prompt, replies, questions and decisions, a crash of the background process, the first start and choosing a project, and the entry in the Start menu.
 
 Two tests load the real page in a hidden window. One looks for values from `.env` that stay longer than they may. The other fills every place with hostile text: names of files, questions, prompts, replies, tasks, answers and errors. That one fails if any of it becomes part of the page, or if the page can be led elsewhere. Without `pywebview` the file is skipped.
 

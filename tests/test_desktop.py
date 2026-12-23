@@ -566,8 +566,14 @@ def look():
     self = kept[0]
     try:
         assert self.view.events.loaded.wait(20), "the page did not load"
+        def plain(found):  # a Mac hands over its own kinds of numbers and lists
+            if found is None or isinstance(found, (bool, str)):
+                return found
+            if isinstance(found, (int, float)):
+                return int(found) if found == int(found) else float(found)
+            return [plain(x) for x in found]
         def js(code):
-            return self.view.run_js(code)
+            return plain(self.view.run_js(code))
         def wait(code, limit=20):
             end = time.monotonic() + limit
             while not js(code):

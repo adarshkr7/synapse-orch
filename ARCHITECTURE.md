@@ -606,7 +606,7 @@ You get a desktop notification when something needs you.
 
 All on this laptop with Windows 11, on 2026-12-22 and 2026-12-23.
 
-**Automated, repeated after every change.** 386 tests, 5 of which need a Mac, among them:
+**Automated, repeated after every change.** 387 tests, 5 of which need a Mac, among them:
 
 - **The nine difficult situations on the real code**, with the real background process, real git, the real helper and tools. Only the AI and GitHub are stand-ins. Examples: rejecting work that others had built on, a `main` that was already broken, and a squash merge that would have dropped a change.
 - **36,000 random requests with crashes injected**, also in the middle of a decision, and with secrets, conflicts and failed checks at random. The rules in section 1 are checked after every one.

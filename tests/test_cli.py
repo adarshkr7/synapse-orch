@@ -170,3 +170,20 @@ def test_a_window_that_cannot_open_is_reported(start, monkeypatch, capsys):
     monkeypatch.setattr(cli.importlib.util, "find_spec", lambda name: object())
     monkeypatch.setattr(cli.processes, "detached", lambda command, out, folder: subprocess.Popen([sys.executable, "-c", "import sys; sys.exit('no screen here')"], stderr=out))
     assert start(command=["desktop"]) == 1 and "no screen here" in capsys.readouterr().err
+
+
+@pytest.mark.skipif(sys.platform != "win32", reason="the Start menu of Windows")
+def test_entry_in_the_start_menu(start, tmp_path, monkeypatch):
+    from synapse.desktop import start_menu
+
+    monkeypatch.setattr(start_menu, "programs", lambda: tmp_path)
+    entry = tmp_path / "Synapse.lnk"
+    assert start(command=["desktop", "icon"]) == 0 and start(command=["desktop", "icon"]) == 0, "a second time brings it up to date"
+    assert start_menu.identity(entry) == start_menu.IDENTITY
+    said = entry.read_bytes().decode("utf-16-le", "ignore") + entry.read_bytes()[1:].decode("utf-16-le", "ignore")
+    assert "pythonw.exe" in said and "-m synapse desktop" in said and "logo.ico" in said
+    with start_menu._Link() as link:  # another program that is called Synapse too
+        link.text(start_menu._PROGRAM, sys.executable)
+        start_menu._call(link.file, start_menu._SAVE, start_menu.ctypes.c_wchar_p(str(entry)), start_menu.ctypes.c_int(1))
+    before = entry.read_bytes()
+    assert start(command=["desktop", "icon"]) == 1 and entry.read_bytes() == before

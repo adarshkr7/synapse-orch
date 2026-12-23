@@ -176,6 +176,7 @@ Synapse asks you to confirm `/shutdown`, and `/remove` or `/cancel` when work is
 | `synapse` | Opens Synapse for this project, starting it if needed. If the folder has no git repository, it offers to create one. |
 | `synapse demo` | Tries Synapse with simulated agents. Needs no accounts and uses no tokens. Finished tasks are "merged" by themselves, because nobody has to review them. |
 | `synapse desktop [demo]` | Opens Synapse in a [window of its own](docs/desktop.md) instead of the terminal. Both can be open at the same time. |
+| `synapse desktop icon` | Windows only. Adds Synapse to the Start menu, from where you can pin it to the taskbar. It replaces only its own entry. To remove it, delete the entry there. |
 | `synapse status` | Prints agents and tasks without opening the interface |
 | `synapse report` | Prints the shared report |
 | `synapse log [--verify]` | Prints the history. `--verify` checks it for damage or tampering. |
