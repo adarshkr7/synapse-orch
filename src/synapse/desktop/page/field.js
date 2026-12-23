@@ -126,6 +126,7 @@ function makeTile(a) {
     part("controls", "div"));
   const tile = { node, picture, ...parts, portrait: node.firstChild, digits: el("button", { type: "button", class: "digits", title: a.code, on: { click: () => showDetail("agent", a.code) } }, a.digits), status: el("span", { class: "status" }) };
   tile.who.append(el("div", { class: "name" }, tile.digits, el("span", { class: "kind" }, a.name), tile.status));
+  node.addEventListener("dblclick", (event) => { if (now.agents[a.code]?.window && !event.target.closest(".controls, .task")) run(`/show ${a.code}`); });
   tile.task.addEventListener("click", () => showDetail("task", tile.task.dataset.id));
   node.addEventListener("contextmenu", (event) => { event.preventDefault(); peek(); menu(tile.portrait, agentMenu(a.code)); });
   for (const [name, code] of [["pointerenter", a.code], ["pointerleave", ""], ["focusin", a.code], ["focusout", ""], ["pointerdown", ""]]) node.addEventListener(name, () => { if (name !== "focusin" || tile.portrait.matches(":focus-visible")) peek(code); });
@@ -188,6 +189,7 @@ export function agentMenu(code) {
   const rest = rests(a);
   return [
     { label: "Give it a task", run: () => address(code) },
+    a.window && { label: "Show its window", note: "Or double-click the agent", run: () => run(`/show ${code}`) },
     { label: "Show everything", run: () => showDetail("agent", code) },
     { label: "History", run: () => go("history", code) },
     "-",

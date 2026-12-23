@@ -53,6 +53,11 @@ def listens(service: Service, a: Agent) -> bool:
         return False
 
 
+def first(service: Service, a: Agent) -> bool:
+    """No agent of this CLI has joined from a window in this project yet, so the CLI may first ask whether you trust the folder."""
+    return not any(x.cli == a.cli and x.opened_by_synapse and x.session for x in service.kernel.state.agents.values())
+
+
 def open_window(service: Service, a: Agent) -> int:
     """Start the CLI so that it joins by itself. A closed agent continues its old conversation."""
     adapter = ADAPTERS[a.cli]
@@ -76,4 +81,5 @@ def open_window(service: Service, a: Agent) -> int:
             except OSError:
                 pass  # then in a new one
         processes.end(a.pid)
-    return processes.open_terminal(command, service.root, environment(service.data), a.code, service.data / "windows" / a.code)
+    small = value(service.kernel.state.settings, "windows") == "minimised" and not first(service, a)
+    return processes.open_terminal(command, service.root, environment(service.data), a.code, service.data / "windows" / a.code, small)

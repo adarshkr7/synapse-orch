@@ -104,7 +104,7 @@ def agent(s: State, a: Agent, now: float) -> dict[str, Any]:
         "model": views.one_line(a.model, 60), "status": status, "mood": _mood(s, a, status, task),
         "effort": effort.says(a), "chosen": a.effort, "levels": a.levels if effort.switchable(a) else [], "doing": _doing(s, a),
         "since": views.span(now - task.started_at) if task and task.started_at else "",
-        "paused": a.paused, "simulated": a.simulated, "stopping": a.stopping,
+        "lost": a.lost and not a.removed, "window": not (a.closed or a.simulated or a.opening and not a.pid), "paused": a.paused, "simulated": a.simulated, "stopping": a.stopping,
         "computer": "this computer" if a.computer in ("", platform.node()) else views.one_line(a.computer, 40),
         "role": views.one_line(a.role, 300), "done": a.done,
         "task": {"id": task.id, "text": views.one_line(task.text, 200)} if task else None,

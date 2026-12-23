@@ -101,7 +101,7 @@ class Work:
             if not processes.running(a.pid, a.born):
                 break
             await asyncio.sleep(0.05)
-        self._report("closed", agent=code)
+        self._report("closed", agent=code, asked=True)
 
     async def close_all(self) -> None:
         """Synapse is shutting down: end the sessions it opened, and stop everything still running here."""
@@ -739,10 +739,23 @@ class RealWork(Work):
 
     # ---- sessions --------------------------------------------------------------------------------------------
 
+    async def show(self, agent: str) -> dict[str, Any]:
+        a = self.service.kernel.agent(agent)
+        if a.closed and not processes.running(a.pid, a.born):
+            raise Refused(f"{a.code} has no window, because it is closed. /resume {a.code[-4:]} opens it again.")
+        if a.simulated:
+            raise Refused(f"{a.code} is simulated, so it has no window.")
+        if not a.pid or not await asyncio.to_thread(processes.show_window, a.pid):
+            raise Refused(f"The window of {a.code} cannot be brought to the front from here. Look for it in the taskbar.")
+        return {"agent": a.code}
+
     async def _open(self, code: str, _: int) -> None:
         a = self.state.agents[code]
         while not a.workspace:
             await asyncio.sleep(0.2)
+        if sessions.first(self.service, a):
+            name = sessions.ADAPTERS[a.cli].NAME
+            self._tell_once(f"trust {a.cli}", f"{name} opens in this project for the first time. It may ask in its window whether you trust this folder, and it can only join after your answer. Later windows open minimised; /show brings one to the front.")
         try:
             pid = await asyncio.to_thread(sessions.open_window, self.service, a)
         except Exception as error:
@@ -767,7 +780,7 @@ class RealWork(Work):
                 await asyncio.sleep(1)  # it draws its prompt
                 await asyncio.to_thread(processes.type_into, pid, f"synapse join {code}")
             if i == 80:
-                self._tell_once(f"open {code}", f"{code} has not joined yet. Look at its window: its CLI may be asking you something. Otherwise type there: synapse join {code}")
+                self._tell_once(f"open {code}", f"{code} has not joined yet. /show {code[-4:]} brings its window to the front: its CLI may be asking you something. Otherwise type there: synapse join {code}")
         self._report("open_failed", agent=code, why="it did not join within 5 minutes")
 
 

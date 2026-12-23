@@ -190,7 +190,7 @@ Planning, verifying, grading and collecting lessons are **jobs**. They have thei
 | Waiting | For a file, your answer, its checks, or your permission in its window. The reason is always shown. |
 | With you | You typed in its session. Your request comes first. |
 | Stopped | By `/stop`. Every request from it is refused until `/resume`. |
-| Closed | Its session has ended. `/resume` opens it again in the same conversation. |
+| Closed | Its session has ended. `/resume` opens it again in the same conversation. If nobody asked for that, for example because you closed its terminal, Synapse says so and offers to open it again. |
 
 **Paused** is a separate mark: the agent finishes its task and gets no new one.
 
@@ -487,7 +487,9 @@ Synapse looks at open pull requests about once a minute. Work branches are delet
 
 ### Joining
 
-1. The first time you run `synapse` in a project, it finds the CLIs on this computer and asks whether to connect them. It adds its hooks and tools **for this project only**, in files that git ignores. The CLIs may ask you once to trust them.
+1. The first time you run `synapse` in a project, it finds the CLIs on this computer and asks whether to connect them. It adds its hooks and tools **for this project only**, in files that git ignores. The CLIs may ask you once to trust them, and whether you trust the folder. Synapse never answers that for you.
+
+   **Where a window opens.** The terminal is the agent: closing it ends the agent. So that nobody has to close it, windows open minimised (`/config windows front` changes that), and `/show` brings one to the front. The first window of a CLI in a project always opens in front, because of the questions above.
 2. **A session you opened yourself:** type `synapse join` in it.
 3. **A session Synapse opens:** `/add claude opus`. It appears in a new, visible terminal window and has already joined.
 
@@ -606,7 +608,7 @@ You get a desktop notification when something needs you.
 
 All on this laptop with Windows 11, on 2026-12-22 and 2026-12-23.
 
-**Automated, repeated after every change.** 387 tests, 5 of which need a Mac, among them:
+**Automated, repeated after every change.** 391 tests, 5 of which need a Mac, among them:
 
 - **The nine difficult situations on the real code**, with the real background process, real git, the real helper and tools. Only the AI and GitHub are stand-ins. Examples: rejecting work that others had built on, a `main` that was already broken, and a squash merge that would have dropped a change.
 - **36,000 random requests with crashes injected**, also in the middle of a decision, and with secrets, conflicts and failed checks at random. The rules in section 1 are checked after every one.
@@ -677,6 +679,7 @@ src/synapse/
     envfiles.py   .env files, and what agents get of them
     lessons.py    the marked section in AGENTS.md and CLAUDE.md
     same_window.py  starts a CLI again in its own window (Windows)
+    show_window.py  brings an agent's window to the front (Windows)
     type_into.py  types "synapse join" into a window (Windows)
     mac.py        what is different on a Mac
     processes.py  places.py  demo.py

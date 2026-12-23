@@ -219,11 +219,13 @@ def end_but_window(pid: int) -> None:
 # ---- windows ---------------------------------------------------------------------------------
 
 
-def open_terminal(command: list[str], folder: Path, env: dict[str, str], title: str, notes: Path) -> int:
-    """Run a command in a new terminal window that you can see and use. Returns its process."""
+def open_terminal(command: list[str], folder: Path, env: dict[str, str], title: str, notes: Path, small: bool = False) -> int:
+    """Run a command in a new terminal window that you can see and use. ``small``: minimised, or behind the others. Returns its process."""
     if os.name == "nt":
         info = subprocess.STARTUPINFO()
         info.lpTitle = title
+        if small:
+            info.dwFlags, info.wShowWindow = subprocess.STARTF_USESHOWWINDOW, 7  # minimised, and what you are typing stays where it is
         kind = subprocess.CREATE_NO_WINDOW if "SYNAPSE_HIDDEN" in os.environ else subprocess.CREATE_NEW_CONSOLE  # tests must not disturb whoever sits at the screen
         return subprocess.Popen(command, cwd=folder, env=env, creationflags=kind, startupinfo=info).pid
     notes.mkdir(parents=True, exist_ok=True)
@@ -237,7 +239,7 @@ def open_terminal(command: list[str], folder: Path, env: dict[str, str], title: 
     if "SYNAPSE_HIDDEN" in os.environ:  # tests must not disturb whoever sits at the screen
         subprocess.Popen(["/bin/sh", str(script)], **apart)
     elif MAC:
-        opened = subprocess.run(["open", "-a", mac.terminal(), str(script)], capture_output=True, text=True, errors="replace")
+        opened = subprocess.run(["open", *(["-g"] if small else []), "-a", mac.terminal(), str(script)], capture_output=True, text=True, errors="replace")
         if opened.returncode:
             raise OSError(f"{mac.terminal()} could not be opened: {opened.stderr.strip()[-300:]}")
     else:
@@ -268,6 +270,16 @@ def type_into(pid: int, line: str) -> bool:
     """Windows only: type a line into a window that Synapse opened. False if it did not get there."""
     done = subprocess.run([sys.executable, "-m", "synapse.host.type_into", str(pid)], input=line, capture_output=True, text=True, encoding="utf-8", timeout=30, **QUIET)
     return done.returncode == 0
+
+
+def show_window(pid: int) -> bool:
+    """Bring the terminal of an agent to the front. False if this system or this terminal cannot do that."""
+    if os.name == "nt":
+        done = subprocess.run([sys.executable, "-m", "synapse.host.show_window", str(pid)], capture_output=True, timeout=30, **QUIET)
+        return done.returncode == 0
+    if MAC:  # to find the right window, Synapse would need the permission to control other programs
+        return subprocess.run(["open", "-a", mac.terminal()], capture_output=True).returncode == 0
+    return False
 
 
 def detached(command: list[str], out: IO[bytes], folder: Path) -> subprocess.Popen[bytes]:

@@ -43,14 +43,52 @@ def test_windows_work_close_and_come_back(make, windows):  # noqa: F811
     w.ready("T5")
     processes.end(first.pid)  # you close a window
     w.until(lambda: w.state.agents[first.code].closed)
+    assert w.state.agents[first.code].lost, "you may not have known that this ends the agent"
+    with pytest.raises(Refused, match="because it is closed. /resume"):
+        w.call("show", agent=first.code)
     w.call("resume", agents=[first.code])
     again = w.until(lambda: (a := w.state.agents[first.code]) and not a.closed and not a.opening and a.pid and a)
-    assert again.session == first.session and again.pid != first.pid, "the same conversation in a new window"
+    assert again.session == first.session and again.pid != first.pid and not again.lost, "the same conversation in a new window"
     w.call("restart", agent=first.code)
     new = w.until(lambda: (a := w.state.agents[first.code]) and a.session and a.session != first.session and not a.opening and a)
-    assert not processes.running(again.pid)
+    assert not processes.running(again.pid) and not new.lost, "you asked for that"
     w.call("remove", agent=new.code)
     w.until(lambda: not processes.running(new.pid))
+
+
+def test_the_first_window_of_a_cli_opens_in_front(make, windows, monkeypatch):  # noqa: F811
+    from types import SimpleNamespace
+
+    from synapse.agents import sessions
+
+    small = []
+    monkeypatch.setattr(processes, "open_terminal", lambda *a: small.append(a[-1]) or 1)
+    w = make(github=False)
+    Connector(w.root, w.data).connect(["claude", "codex"])
+    w.call("open", cli="claude")
+    a = w.until(lambda: next((x for x in w.state.agents.values() if x.session and x.workspace), None))
+    assert _said(w, "whether you trust this folder") == 1
+    w.call("open", cli="claude")
+    w.until(lambda: len([x for x in w.state.agents.values() if x.session]) == 2)
+    assert _said(w, "whether you trust this folder") == 1, "said once"
+    service = SimpleNamespace(kernel=SimpleNamespace(state=w.state), root=w.root, data=w.data)
+    other = SimpleNamespace(**{f: getattr(a, f) for f in a.__slots__} | {"code": "codex-0001", "cli": "codex", "session": "", "pid": 0, "born": 0.0})
+    sessions.open_window(service, other)
+    closed = SimpleNamespace(**{f: getattr(a, f) for f in a.__slots__} | {"pid": 0, "born": 0.0})
+    sessions.open_window(service, closed)
+    service.kernel.state.settings["windows"] = "front"
+    sessions.open_window(service, closed)
+    assert small == [False, True, False], "a new CLI, a known one, and as you set it"
+
+
+def _said(w, words):
+    from synapse.core.log import EventLog
+
+    log = EventLog(w.data / "events.db")
+    try:
+        return sum(words in str(e.data) for e in log.read_verified())
+    finally:
+        log.close()
 
 
 def _alive(w):

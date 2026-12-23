@@ -120,6 +120,10 @@ class Service:
             if not isinstance(self.work, RealWork):
                 raise Refused("The demo has no GitHub.")
             return await self.work.issue(**args)
+        if op == "show":
+            if not isinstance(self.work, RealWork):
+                raise Refused("The agents of the demo are simulated, so they have no windows.")
+            return await self.work.show(**args)
         if op == "save":
             if not isinstance(self.work, RealWork):
                 raise Refused("The demo keeps no records.")
@@ -306,6 +310,8 @@ class Service:
                 self._tell_you.append(d["text"])
             elif e.kind == "task.held" and d.get("ask", True):
                 self._tell_you.append(f"{d['id']} is on hold: {d['why']}")
+            elif e.kind == "agent.closed" and d.get("lost"):
+                self._tell_you.append(f"{d['code']} stopped, because its window was closed. You can open it again in Synapse.")
             elif e.kind == "agent.permission" and d["what"]:
                 self._tell_you.append(f"{d['code']} waits for your permission in its window: {d['what']}")
             elif e.kind == "task.in_review" and not self.demo:
@@ -338,7 +344,7 @@ class Service:
                 self.kernel.tick(now - last)
                 for a in list(self.kernel.state.agents.values()):
                     if a.pid and not a.closed and not a.opening and not processes.running(a.pid, a.born):
-                        self.kernel.handle("closed", {"agent": a.code})
+                        self.kernel.handle("closed", {"agent": a.code, "asked": self.over.is_set()})
                         self.hooks.mark()
                 self._look_after_you()
                 self.follow_up()

@@ -25,7 +25,7 @@ from synapse.desktop.app import CALLS, App, Preferences  # noqa: E402
 from synapse.desktop.picture import Picture, link  # noqa: E402
 from synapse.desktop.server import Server  # noqa: E402
 from synapse.desktop.window import COLOURS  # noqa: E402
-from synapse.host import places, wire  # noqa: E402
+from synapse.host import places, processes, wire  # noqa: E402
 
 PAGE = Path(synapse.desktop.__file__).parent / "page"
 JSON = {"Content-Type": "application/json"}
@@ -359,6 +359,24 @@ def test_questions_and_decisions(slow_agents, open_project):
         assert x["kind"] == "secret" and "a.py" in x["text"] and x["yes"] and x["no"]
         client.run(f"{answer} {number}")
         until(lambda: not client.now["approvals"])
+
+
+def test_an_agent_whose_window_was_closed(open_project):
+    client, _, data = open_project
+    client.call("open_agents", cli="claude", model="opus", count=3, role="")
+    one, two, three = until(lambda: (a := replay(data).agents) and len(a) == 3 and all(x.pid and x.session for x in a.values()) and list(a.values()))
+    assert "simulated" in plain(client.run(f"/show {one.code}")[1]["said"])
+    client.run(f"/stop {three.code}")
+    until(lambda: client.now["agents"][three.code]["status"] == "stopped")
+    for a in (one, two, three):
+        processes.end(a.pid)
+    until(lambda: client.now["agents"][one.code]["lost"] and client.now["agents"][two.code]["lost"])
+    assert "because its window was closed" in client.seen() and not client.now["agents"][three.code]["lost"], "you had stopped that one"
+    client.call("leave_closed", agents=two.code)
+    until(lambda: not client.now["agents"][two.code]["lost"])
+    assert client.now["agents"][two.code]["status"] == "closed" and client.now["agents"][one.code]["lost"]
+    client.run(f"/resume {one.code}")
+    until(lambda: not client.now["agents"][one.code]["lost"] and client.now["agents"][one.code]["status"] == "idle")
 
 
 def test_a_request_for_a_variable(slow_agents, open_project):

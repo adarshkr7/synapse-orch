@@ -47,6 +47,7 @@ COMMANDS = {
         Command("report", "", "See", "The shared report. It updates itself."),
         Command("history", "[task|agent|date]", "See", "Everything that happened."),
         Command("add", "cli [model] [effort] [count]", "Control agents", "Opens new agents, for example /add claude opus high 2."),
+        Command("show", "agent", "Control agents", "Brings an agent's terminal to the front."),
         Command("effort", "agent|all level", "Control agents", "How hard an agent's model thinks, from its next task. /effort 4821 default undoes it."),
         Command("pause", "agent|all", "Control agents", "Finishes the current task, then takes no new one."),
         Command("stop", "agent|all", "Control agents", "Stops the work, saves it and holds the task."),
@@ -246,6 +247,10 @@ class Console:
 
     async def _resume(self, rest: str) -> Reply:
         return await self._several("resume", rest)
+
+    async def _show(self, rest: str) -> Reply:
+        await self.send("show", agent=self.agent(self._need(rest, 1, "show")[0]).code)
+        return Reply()
 
     async def _restart(self, rest: str) -> Reply:
         a = self.agent(self._need(rest, 1, "restart")[0])

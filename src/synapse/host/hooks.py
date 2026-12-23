@@ -196,7 +196,7 @@ class Hooks:
     async def _closed(self, cli: str, signal: Signal, pid: int, hold: Any) -> Answer:
         a = self._agent(signal)
         if a:
-            self.service.handle("closed", {"agent": a.code})
+            self.service.handle("closed", {"agent": a.code, "asked": self.service.over.is_set()})
             self.mark()
         return Answer()
 

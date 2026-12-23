@@ -83,7 +83,7 @@ def doing(state: State, a: Agent) -> str:
                 return "waiting until you merge something, because too much is built on it already"
             return "waiting for " + ", ".join(f"{path.removeprefix('resource:')}, held by {other}" for path, other in who.items())
         if a.permission:
-            return f"asks for your permission in its window: {one_line(a.permission, 80)}"
+            return f"asks for your permission in its window (/show {a.code[-4:]}): {one_line(a.permission, 80)}"
         if a.question and a.question in state.approvals:
             asked = state.approvals[a.question]
             return f"asks you ({'/approvals' if asked.data.get('variable') else f'/answer {a.question}'}): {one_line(asked.text, 80)}"
@@ -564,7 +564,11 @@ def describe(event: Event, s: State) -> Text | None:
         case "agent.reopened":
             return say(agent, " is back")
         case "agent.closed":
+            if d.get("lost"):
+                return say(agent, (" stopped, because its window was closed", STATE_COLOURS[WAITING]), f". Nothing is lost. /resume {who[-4:]} opens it again")
             return say(agent, " closed") if not s.agents[who].stopped else None
+        case "agent.left":
+            return None
         case "agent.stopped":
             return say(agent, " was stopped" if not d.get("why") else " stopped")
         case "agent.resumed":

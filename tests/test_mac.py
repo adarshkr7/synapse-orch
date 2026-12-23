@@ -366,6 +366,10 @@ def test_a_change_in_pywebview_does_not_stop_the_app(window_part, capsys):
     assert "KeyError" in capsys.readouterr().err
 
 
+def test_a_window_comes_to_the_front(on_a_mac):
+    assert processes.show_window(1) is True and on_a_mac.asked[-1][:2] == ["open", "-a"]
+
+
 def test_full_screen_is_not_remembered_as_a_size(window_part):
     frame = types.SimpleNamespace(size=types.SimpleNamespace(width=1100.0, height=700.0))
     window = lambda mask: types.SimpleNamespace(styleMask=lambda: mask, frame=lambda: frame)  # noqa: E731

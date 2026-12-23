@@ -245,6 +245,9 @@ class Session:
     async def configure(self, name: str, value: str) -> dict[str, Any]:
         return await self._answer(self.console.run(f"/config {name} {value.strip() or 'none'}"))
 
+    async def leave_closed(self, agents: str) -> dict[str, Any]:
+        return await self._send("leave_closed", agents=agents.split())
+
     async def env(self, op: str, **args: str) -> dict[str, Any]:
         """Your .env files. A value only passes through: it is not kept here, and no message repeats it."""
         if op != "env" and not args["file"]:

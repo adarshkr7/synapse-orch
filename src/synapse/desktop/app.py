@@ -26,7 +26,7 @@ LAYOUTS = ("full", "compact")
 TONES = ("graphite", "petrol", "midnight")
 # The only functions that the page can call.
 CALLS = (
-    "run", "confirm", "suggest", "look", "history", "open_agents", "levels", "configure", "open_pull_request", "theme", "tone", "surface", "layout", "about",
+    "run", "confirm", "suggest", "look", "history", "open_agents", "leave_closed", "levels", "configure", "open_pull_request", "theme", "tone", "surface", "layout", "about",
     "env", "env_value", "env_set", "env_remove", "env_give", "env_test",
     "choose_folder", "open_project", "open_demo", "leave_project", "setup", "connect", "again", "close",
 )  # fmt: skip
@@ -184,6 +184,10 @@ class App:
 
     async def open_agents(self, cli: str, model: str, count: int, role: str, effort: str = "") -> dict[str, Any]:
         return await self._project().open_agents(cli, model, count, role, effort)
+
+    async def leave_closed(self, agents: str) -> dict[str, Any]:
+        """You have read that they stopped, and that is fine."""
+        return await self._project().leave_closed(agents)
 
     async def levels(self, cli: str, model: str) -> list[str]:
         """The levels of effort of a model, before an agent with it exists."""

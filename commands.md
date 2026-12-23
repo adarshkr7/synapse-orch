@@ -79,6 +79,7 @@ antigravity-gemini-3921   this computer    idle
 | Command | What it does |
 |---|---|
 | `/add cli [model] [effort] [count]` | Opens new agents in visible terminal windows, for example `/add codex 2` or `/add claude opus high`. The CLIs are `claude`, `codex`, `antigravity` (or `agy`) and `opencode`. For OpenCode, write the model as `opencode models` lists it: `/add opencode anthropic/claude-sonnet-5-5`. |
+| `/show agent` | Brings an agent's terminal to the front, for example to answer a question of its CLI there. In the desktop app, double-click the agent. On a Mac it brings the terminal program to the front, and on Linux you have to look for the window yourself. |
 | `/effort agent\|all level` | How hard an agent's model thinks, from its next task, in the same conversation. The levels are the ones its model has, such as `low`, `medium`, `high`, `xhigh` and `max`; Synapse refuses any other and lists them. `default` leaves it to the CLI again. |
 | `/pause agent\|all` | Lets an agent finish its current task, then gives it nothing new |
 | `/stop agent\|all` | Stops the work, saves it and holds the task |
@@ -245,6 +246,7 @@ Set these with `/config name value`. `.synapse/config.toml` is a readable copy, 
 | `link` | none | Large folders to share instead of copying, such as `data/`. Agents cannot edit them. |
 | `resource` | none | Something only one agent may use at a time: `/config resource benchmark "python bench*"`. Matching commands lock it by themselves. |
 | `edits` | `ask` | May agents in windows that Synapse opened edit files without asking you there: `ask` or `allow`. Even with `allow`, they can only edit their own copy. |
+| `windows` | `minimised` | How agents' terminals open: `minimised` or `front`. The first one of each CLI in a project always opens in front, because the CLI may ask whether you trust the folder. |
 | `records` | `repo` | Where the conversation and other records are kept: `repo` or `local` (this computer only). Synapse asks first in a public repository. |
 | `notify` | `on` | Desktop notification when something needs you |
 | `keep-awake` | `on` | Keeps the laptop awake while agents work, except on battery |

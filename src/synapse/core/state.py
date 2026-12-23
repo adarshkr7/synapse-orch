@@ -55,6 +55,7 @@ class Agent:
     stopping: bool = False  # stopped, but its session has not confirmed yet
     paused: bool = False
     closed: bool = False
+    lost: bool = False  # closed, and neither you nor Synapse had asked for it
     with_you: bool = False
     takeover: bool = False  # you keep control until you type "synapse resume"
     permission: str = ""  # what its CLI is asking you in its own window
@@ -441,7 +442,7 @@ def _on_agent_joined(s: State, ts: float, d: dict) -> None:
 
 def _on_agent_reopened(s: State, ts: float, d: dict) -> None:
     agent = s.agents[d["code"]]
-    agent.session, agent.closed, agent.opening = d["session"], False, False
+    agent.session, agent.closed, agent.opening, agent.lost = d["session"], False, False, False
     agent.pid, agent.born = d.get("pid", 0), d.get("born", 0.0)
     agent.role = d.get("role") or agent.role
     agent.model = agent.model or d.get("model", "")  # not every CLI says which model it uses before it runs
@@ -496,7 +497,7 @@ def _on_agent_permission(s: State, ts: float, d: dict) -> None:
 def _on_agent_closed(s: State, ts: float, d: dict) -> None:
     agent = s.agents[d["code"]]
     agent.closed, agent.stopping, agent.with_you, agent.opening = True, False, False, False
-    agent.takeover, agent.permission = False, ""
+    agent.takeover, agent.permission, agent.lost = False, "", bool(d.get("lost"))
     if agent.fresh:  # a new conversation has not read anything yet
         agent.fresh, agent.opening, agent.session, agent.stale = False, True, "", []
         agent.level, agent.runs = agent.effort, ""
@@ -505,7 +506,7 @@ def _on_agent_closed(s: State, ts: float, d: dict) -> None:
 def _on_agent_stopped(s: State, ts: float, d: dict) -> None:
     agent = s.agents[d["code"]]
     agent.stopped, agent.stopping, agent.with_you, agent.opening = True, not agent.closed, False, False
-    agent.takeover, agent.fresh = False, False
+    agent.takeover, agent.fresh, agent.lost = False, False, False
 
 
 def _on_agent_halted(s: State, ts: float, d: dict) -> None:
@@ -514,9 +515,14 @@ def _on_agent_halted(s: State, ts: float, d: dict) -> None:
 
 def _on_agent_resumed(s: State, ts: float, d: dict) -> None:
     agent = s.agents[d["code"]]
-    agent.stopped, agent.stopping, agent.paused, agent.misses = False, False, False, 0
+    agent.stopped, agent.stopping, agent.paused, agent.misses, agent.lost = False, False, False, 0, False
     if agent.closed and not agent.opening:
         agent.opening, agent.level, agent.runs = True, agent.effort, ""
+
+
+def _on_agent_left(s: State, ts: float, d: dict) -> None:
+    """You know that it is closed, and it can stay that way."""
+    s.agents[d["code"]].lost = False
 
 
 def _on_agent_paused(s: State, ts: float, d: dict) -> None:
@@ -982,6 +988,7 @@ _HANDLERS = {
     "agent.joined": _on_agent_joined,
     "agent.reopened": _on_agent_reopened,
     "agent.closed": _on_agent_closed,
+    "agent.left": _on_agent_left,
     "agent.window": _on_agent_window,
     "agent.workspace": _on_agent_workspace,
     "agent.restarting": _on_agent_restarting,

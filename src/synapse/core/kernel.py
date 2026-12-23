@@ -540,14 +540,20 @@ class Kernel:
     def do_workspace(self, agent: str, path: str) -> None:
         self.emit(("agent.workspace", {"code": agent, "path": path}))
 
-    def do_closed(self, agent: str) -> None:
-        """The session's process has ended."""
+    def do_leave_closed(self, agents: list[str]) -> dict:
+        chosen = [a for a in self.agents(agents) if a.lost]
+        self.emit(*(("agent.left", {"code": a.code}) for a in chosen))
+        return {"agents": [a.code for a in chosen]}
+
+    def do_closed(self, agent: str, asked: bool = False) -> None:
+        """The session's process has ended. ``asked``: Synapse ended it."""
         a = self.state.agents.get(agent)
         if not a or a.closed:
             return
         self.here.discard(a.code)
         self._forget_command(a)
-        self.emit(("agent.closed", {"code": a.code}))
+        lost = a.opened_by_synapse and not (asked or a.stopped or a.fresh or a.opening)
+        self.emit(("agent.closed", {"code": a.code, **({"lost": True} if lost else {})}))
         if a.stopped:
             self._halt(a)
             return

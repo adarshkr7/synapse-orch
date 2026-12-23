@@ -18,15 +18,17 @@ let allReady = false;
 
 export function drawNeeds() {
   const waiting = agents().filter((a) => a.mood === "needs" && !Object.values(now.approvals).some((x) => x.agent === a.code && x.kind === "question"));
+  const lost = agents().filter((a) => a.lost).map((a) => a.code);
   const ready = tasks().filter((t) => t.status === "in review").sort((a, b) => number(a) - number(b));
   const few = ready.length > 3 && !allReady ? ready.slice(0, 2) : ready;
   const things = [
     ...Object.values(now.approvals).map((x) => ({ key: `n${x.number}`, approval: x })),
     ...waiting.map((a) => ({ key: `w${a.code}`, window: { code: a.code, doing: a.doing } })),
+    ...(lost.length ? [{ key: "lost", lost }] : []),
     ...together(few),
     ...(ready.length > 3 ? [{ key: "more", more: ready.length }] : []),
   ];
-  const box = $("needs"), had = box.count ?? 0, urgent = Object.keys(now.approvals).length + waiting.length;
+  const box = $("needs"), had = box.count ?? 0, urgent = Object.keys(now.approvals).length + waiting.length + (lost.length ? 1 : 0);
   box.hidden = !things.length;
   if (urgent > had) box.scrollTop = 0;
   box.count = urgent;
@@ -34,7 +36,7 @@ export function drawNeeds() {
   text(box.firstChild, urgent ? (urgent === 1 ? "1 thing needs you" : `${urgent} things need you`) : ready.length === 1 ? "1 task is ready to merge" : `${ready.length} tasks are ready to merge`);
   const inside = box.contains(document.activeElement);
   keyed(box.lastChild, things, (x) => x.key, (x, old) => {
-    const node = x.approval ? approval(x.approval) : x.merge ? merge(x.merge) : x.all ? mergeAll(x.all) : x.more ? el("article", {}, button(allReady ? "Show fewer" : `Show all ${x.more} that are ready to merge`, () => { allReady = !allReady; drawNeeds(); }, { class: "quiet" })) : inWindow(x.window);
+    const node = x.approval ? approval(x.approval) : x.lost ? stopped(x.lost) : x.merge ? merge(x.merge) : x.all ? mergeAll(x.all) : x.more ? el("article", {}, button(allReady ? "Show fewer" : `Show all ${x.more} that are ready to merge`, () => { allReady = !allReady; drawNeeds(); }, { class: "quiet" })) : inWindow(x.window);
     const before = old?.querySelector("textarea"), after = node.querySelector("textarea");
     if (before && after) after.value = before.value; // what you were typing stays
     return node;
@@ -67,7 +69,17 @@ function approval(x) {
   return el("article", {}, heading, words, x.kind === "held" ? el("p", { class: "about" }, x.about) : about, choices, reason);
 }
 
-const inWindow = (x) => el("article", {}, el("h3", {}, name(x.code), " waits in its window"), el("p", { class: "said" }, x.doing), el("p", { class: "about" }, "Answer it there. Its terminal window is open on your computer."));
+const inWindow = (x) => el("article", {}, el("h3", {}, name(x.code), " waits in its window"), el("p", { class: "said" }, x.doing), el("p", { class: "about" }, "Answer it there. Its terminal may be minimised."),
+  el("div", { class: "buttons" }, button("Show its window", () => run(`/show ${x.code}`), { class: "strong" })));
+
+// An agent lives in its terminal. Whoever closes that often does not know.
+function stopped(codes) {
+  const one = codes.length === 1, all = codes.length > 4 ? [...codes.slice(0, 3).map(name), `${codes.length - 3} more`] : codes.map(name);
+  return el("article", {}, el("h3", {}, one ? "An agent stopped" : `${codes.length} agents stopped`),
+    el("p", { class: "said" }, ...all.flatMap((x, i) => [i ? (i === all.length - 1 ? " and " : ", ") : "", x]), one ? " stopped, because its window was closed." : " stopped, because their windows were closed."),
+    el("p", { class: "about" }, one ? "The terminal is the agent, so minimise it instead. Its conversation and its files are still there." : "The terminals are the agents, so minimise them instead. Their conversations and files are still there."),
+    el("div", { class: "buttons" }, button(one ? "Open it again" : "Open them again", () => run(`/resume ${codes.join(" ")}`), { class: "strong" }), button(one ? "Leave it closed" : "Leave them closed", () => call("leave_closed", { agents: codes.join(" ") }), { class: "quiet" })));
+}
 
 // Tasks of the same prompt belong together: what is said about all of it is said once.
 function together(ready) {
@@ -235,7 +247,7 @@ function agentHead(a) {
   const more = button("More", () => menu(more, agentMenu(a.code)), { class: "quiet small", "aria-haspopup": "menu" }), rest = rests(a);
   return [
     el("div", { class: "head agent-head", "data-mood": a.mood, "data-cli": a.cli }, picture, el("div", {}, el("h2", {}, a.digits), el("p", {}, a.name), el("p", { class: "soft" }, a.model && a.model !== a.name.split("-").at(-1) ? `${a.cli_name}, ${a.model}` : a.cli_name)), closeButton()),
-    el("div", { class: "buttons" }, button("Give it a task", () => address(a.code), { class: "strong small" }),
+    el("div", { class: "buttons" }, button("Give it a task", () => address(a.code), { class: "strong small" }), a.window ? button("Show its window", () => run(`/show ${a.code}`), { class: "quiet small" }) : null,
       rest ? button("Resume", () => run(`/resume ${a.code}`), { class: "quiet small" }) : button("Pause", () => run(`/pause ${a.code}`), { class: "quiet small" }),
       a.status !== "stopped" ? button("Stop", () => run(`/stop ${a.code}`), { class: "quiet small" }) : null, more),
     a.levels.length ? el("div", { class: "picks" }, pick("Effort, from its next task", [["default", "As its CLI is set"], ...a.levels.map((x) => [x, x])], (level) => `/effort ${a.code} ${level}`, a.chosen || "default")) : null,

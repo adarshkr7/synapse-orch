@@ -15,12 +15,13 @@ SETTINGS: dict[str, tuple[str, str]] = {  # name -> (default, meaning)
     "link": ("", "Large folders to share instead of copying, such as data/"),
     "resource": ("", 'Something only one agent may use at a time: benchmark "python bench*"'),
     "edits": ("ask", "May agents that Synapse opens edit files without asking in their window: ask or allow"),
+    "windows": ("minimised", "How the terminals of agents open: minimised or front. The first one of each CLI in a project always opens in front"),
     "records": ("repo", "Where records are kept: repo or local"),
     "notify": ("on", "Desktop notification when something needs you: on or off"),
     "keep-awake": ("on", "Keep the laptop awake while agents work, except on battery: on or off"),
 }
 STEPS = ("plan", "verify", "judge", "lessons")  # the ones that can be left out
-CHOICES = {"workflow": ("full", "ask", "direct"), "edits": ("ask", "allow"), "records": ("repo", "local"), "notify": ("on", "off"), "keep-awake": ("on", "off")}
+CHOICES = {"workflow": ("full", "ask", "direct"), "edits": ("ask", "allow"), "windows": ("minimised", "front"), "records": ("repo", "local"), "notify": ("on", "off"), "keep-awake": ("on", "off")}
 COMMANDS = ("test", "setup", "score", "resource")  # these run on your computer, or decide about what runs
 _RESOURCE = re.compile(r'\s*([A-Za-z][\w-]*)\s+(?:"([^"]+)"|(\S+))\s*(?:;|$)')
 
