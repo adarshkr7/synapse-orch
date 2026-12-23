@@ -682,11 +682,11 @@ def test_hostile_text_stays_text_in_the_real_page(slow_agents):
     for text in NASTY:
         wire.call(data, "note", kind="note", text=text)
     question = wire.call(data, "add", text=f"{NASTY[0]} why?")["task"]
-    q = until(lambda: (t := replay(data).tasks[question]).status == "active" and t)
+    q = until(lambda: (t := replay(data).tasks[question]).status == "active" and t, limit=120)
     wire.call(data, "finish", agent=q.agent, attempt=q.attempt, summary="\n".join(NASTY))
     wire.call(data, "config", name="workflow", value="full")
     wire.call(data, "add", text=f"{NASTY[0]} in src/<b>x</b>.py", agent=q.agent)
-    t = until(lambda: next((t for t in replay(data).tasks.values() if t.status == "active"), None))
+    t = until(lambda: next((t for t in replay(data).tasks.values() if t.status == "active"), None), limit=120)  # at this pace one step takes up to a minute
     wire.call(data, "report", agent=t.agent, attempt=t.attempt, text=NASTY[1])
     wire.call(data, "ask", agent=t.agent, attempt=t.attempt, text=NASTY[2])
     plan = wire.call(data, "add", text=f"{NASTY[1]} plan this")["job"]  # it waits, because the only agent is at work
