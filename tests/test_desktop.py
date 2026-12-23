@@ -550,7 +550,8 @@ NASTY = [
 ]
 
 HIDDEN = """
-import functools, json, sys, threading, time, webview
+import faulthandler, functools, json, sys, threading, time, webview
+faulthandler.dump_traceback_later(100, exit=True)  # says where it hangs
 from pathlib import Path
 from synapse.desktop import window
 webview.create_window = functools.partial(webview.create_window, hidden=True)
